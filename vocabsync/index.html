@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocabSync — Vocabulary Tracker</title>
+  <meta name="description" content="VocabSync: Alat pencatat kosakata bahasa Inggris yang ringan dan real-time. Simpan, cari, dan kelola kosakata baru dengan mudah.">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Background Orbs -->
+    <div class="bg-decoration" aria-hidden="true">
+      <div class="bg-orb bg-orb-1"></div>
+      <div class="bg-orb bg-orb-2"></div>
+      <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <!-- ============ HEADER ============ -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo">
+          <div class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 7h6M9 11h4" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1>VocabSync</h1>
+        </div>
+        <div class="word-count-badge" title="Total kosakata tersimpan">
+          <span class="count" id="wordCount">0</span>&nbsp;kata
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ SEARCH ============ -->
+    <section class="search-section" aria-label="Pencarian kosakata">
+      <div class="search-container">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari kosakata atau arti..."
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari kosakata"
+        >
+        <button id="clearSearch" class="search-clear" aria-label="Hapus pencarian" title="Hapus pencarian">&times;</button>
+      </div>
+    </section>
+
+    <!-- ============ INPUT FORM ============ -->
+    <section class="form-section" aria-label="Tambah kosakata baru">
+      <div class="form-container glass-card">
+        <div class="form-header">
+          <div class="form-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <h2>Tambah Kosakata Baru</h2>
+        </div>
+        <form id="vocabForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="wordInput">Kosakata</label>
+              <input
+                type="text"
+                id="wordInput"
+                placeholder="e.g. Serendipity"
+                required
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+            <div class="form-group">
+              <label for="meaningInput">Arti / Terjemahan</label>
+              <input
+                type="text"
+                id="meaningInput"
+                placeholder="e.g. Keberuntungan tak terduga"
+                required
+                autocomplete="off"
+              >
+            </div>
+            <div class="form-group">
+              <label for="typeInput">Jenis Kata</label>
+              <select id="typeInput">
+                <option value="noun">Noun</option>
+                <option value="verb">Verb</option>
+                <option value="adjective">Adjective</option>
+                <option value="adverb">Adverb</option>
+                <option value="preposition">Preposition</option>
+                <option value="conjunction">Conjunction</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contextInput">Konteks / Contoh Kalimat</label>
+              <input
+                type="text"
+                id="contextInput"
+                placeholder='e.g. "Finding that book was pure serendipity."'
+                autocomplete="off"
+              >
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Simpan
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ VOCABULARY LIST ============ -->
+    <section class="vocab-section" aria-label="Daftar kosakata">
+      <div id="vocabList" class="vocab-grid"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>Belum Ada Kosakata</h3>
+        <p>Mulai tambahkan kosakata baru menggunakan form di atas untuk membangun koleksimu!</p>
+      </div>
+
+      <!-- No Search Results -->
+      <div id="noResults" class="empty-state hidden">
+        <div class="empty-icon">🔍</div>
+        <h3>Tidak Ditemukan</h3>
+        <p>Kata yang kamu cari belum ada di daftar. Coba kata kunci lain atau tambahkan kosakata baru.</p>
+      </div>
+    </section>
+
+    <!-- ============ EDIT MODAL ============ -->
+    <div id="editModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal glass-card">
+        <div class="modal-header">
+          <h2 id="editModalTitle">Edit Kosakata</h2>
+          <button id="closeModal" class="modal-close" aria-label="Tutup modal">&times;</button>
+        </div>
+        <form id="editForm" novalidate>
+          <input type="hidden" id="editId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editWord">Kosakata</label>
+              <input type="text" id="editWord" required autocomplete="off" spellcheck="false">
+            </div>
+            <div class="form-group">
+              <label for="editMeaning">Arti / Terjemahan</label>
+              <input type="text" id="editMeaning" required autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="editType">Jenis Kata</label>
+              <select id="editType">
+                <option value="noun">Noun</option>
+                <option value="verb">Verb</option>
+                <option value="adjective">Adjective</option>
+                <option value="adverb">Adverb</option>
+                <option value="preposition">Preposition</option>
+                <option value="conjunction">Conjunction</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editContext">Konteks / Contoh Kalimat</label>
+              <input type="text" id="editContext" autocomplete="off">
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="cancelEdit">Batal</button>
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ DELETE CONFIRMATION ============ -->
+    <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-dialog glass-card">
+        <div class="confirm-icon">⚠️</div>
+        <h3 id="confirmTitle">Hapus Kosakata?</h3>
+        <p id="confirmMessage">Kata "<strong id="confirmWord"></strong>" akan dihapus secara permanen.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" id="cancelDelete">Batal</button>
+          <button class="btn btn-danger" id="confirmDelete">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TOAST CONTAINER ============ -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
